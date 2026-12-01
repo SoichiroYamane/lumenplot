@@ -16,10 +16,9 @@ relevant domain skill before measuring an architecture-sensitive change.
 
 ## Procedure
 
-1. Read [`../../../.hermes.md`](../../../.hermes.md), including its
-   Nix/locked-environment policy, the linked workload reference, and the
-   canonical requirements, traceability map, accepted ADR, and relevant
-   architecture gate.
+1. Follow the [project source order](../../../.hermes.md#source-precedence-and-decision-gates)
+   and [locked-environment policy](../../../.hermes.md#nix-and-locked-environment-policy),
+   then use the [workload and reporting checklist](references/workloads-reporting.md).
 2. Define the workload before running it: data topology and size, displayed
    information, viewport/action sequence, warm-up, repetitions, output mode,
    hardware/driver/API, build profile, dependency versions, and counters.

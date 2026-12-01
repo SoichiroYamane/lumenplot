@@ -1,10 +1,8 @@
 # Workload and measurement checklist
 
 This checklist records how to produce evidence; it does not define a benchmark
-schema. Read the [requirements](../../../../docs/requirements/lumenplot-v1.0.md),
-[traceability map](../../../../docs/requirements/traceability-v1.0.md),
-[accepted ADR](../../../../docs/adr/0002-gpu-native-engine-and-matplotlib-adapter.md),
-and the relevant [architecture decisions](../../../../docs/architecture/) first.
+schema. Read the [source precedence and decision gates](../../../../.hermes.md#source-precedence-and-decision-gates)
+and follow the accepted records for the affected area before applying this checklist.
 
 ## Workload definition
 
