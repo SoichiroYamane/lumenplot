@@ -738,10 +738,9 @@ PHASE3A2_IMAGE = (
 )
 PHASE3A2_IMAGE_CONFIG_DIGEST = "sha256:fd0c576d9673648a125bffeaea6acb762d8bc52d97da9034dfdbe00f98a17dd5"
 PHASE3A2_MATURIN_WHEEL_SHA256 = "dfc54ae32e6fcb18302193ab9a30b0b25eefffba994ae13238974805533ef75e"
-# Probed from
-# https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init
-# and cross-checked against the published rustup-init.sha256 sidecar.
-PHASE3A2_RUSTUP_INIT_SHA256 = "dda7234360b7f578ca8b0ddcb80145646fa61a67c1720a5abc7051b35c9fcb71"
+# Checked against both the versioned archive payload and its .sha256 sidecar.
+PHASE3A2_RUSTUP_INIT_URL = "https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init"
+PHASE3A2_RUSTUP_INIT_SHA256 = "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
 PHASE3A2_NUMPY_WHEEL_SHA256 = {
     "cp311": "89cd468399cfd2504718f0ba50e410dca55a170b61a02ad92bb18c8a65186e93",
     "cp312": "90f9849678c75fe7afa2d348ac842c168b0a4d3d61919687216dfc547976d853",
@@ -4095,10 +4094,6 @@ def _phase3a2_check_workflow(root: Path, errors: list[str]) -> set[str]:
         ("RUSTUP_TOOLCHAIN=1.89.0", "builder Rust toolchain"),
         (PHASE3A2_RUSTUP_INIT_SHA256, "hash-pinned rustup-init bootstrap digest"),
         ("export RUSTUP_HOME=/usr/local/cargo/rustup", "rustup home inside the cargo-home volume"),
-        (
-            "https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init",
-            "pinned rustup-init download endpoint",
-        ),
         # The checkfile lists the bare name `rustup-init`, so the guarded
         # subshell must resolve it against the exec-capable /tmp/work staging
         # directory; the workdir is read-only /src.
@@ -4304,16 +4299,19 @@ def _phase3a2_check_workflow(root: Path, errors: list[str]) -> set[str]:
         # reviewed pip inventory above.  Backslash continuations are joined
         # first so a wrapped command is scanned as one logical line.
         joined_prefetch = prefetch.replace("\\\n", " ")
-        pinned_rustup_fetch = re.compile(
-            r"^curl\b.*static\.rust-lang\.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init\b"
+        pinned_rustup_fetch = (
+            "curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location "
+            f"{PHASE3A2_RUSTUP_INIT_URL} > /tmp/work/rustup-init"
         )
+        prefetch_lines = [" ".join(line.split()) for line in joined_prefetch.splitlines()]
+        if prefetch_lines.count(pinned_rustup_fetch) != 1:
+            errors.append("phase3a2 workflow: missing reviewed rustup-init archive download or found duplicates")
         unreviewed_prefetch_fetch = re.compile(
             r"(?:^|[;&|]\s*)(?:curl|wget|aria2c|git\s+(?:clone|fetch|pull)|"
             r"(?:python\s+-m\s+)?pip\s+(?:install|wheel)|cargo\s+(?:add|update))\b"
         )
-        for line in joined_prefetch.splitlines():
-            stripped = line.strip()
-            if pinned_rustup_fetch.search(stripped):
+        for stripped in prefetch_lines:
+            if stripped == pinned_rustup_fetch:
                 continue
             if unreviewed_prefetch_fetch.search(stripped):
                 errors.append("phase3a2 workflow: prefetch contains an unreviewed network fetch")
