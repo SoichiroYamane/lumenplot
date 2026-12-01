@@ -3024,7 +3024,7 @@ class Phase3A2WheelEvidenceMutationTests(unittest.TestCase):
     )
     CONFIG_DIGEST = "sha256:fd0c576d9673648a125bffeaea6acb762d8bc52d97da9034dfdbe00f98a17dd5"
     MATURIN_HASH = "dfc54ae32e6fcb18302193ab9a30b0b25eefffba994ae13238974805533ef75e"
-    RUSTUP_INIT_HASH = "dda7234360b7f578ca8b0ddcb80145646fa61a67c1720a5abc7051b35c9fcb71"
+    RUSTUP_INIT_HASH = "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
     NUMPY_HASHES = {
         "cp311": "89cd468399cfd2504718f0ba50e410dca55a170b61a02ad92bb18c8a65186e93",
         "cp312": "90f9849678c75fe7afa2d348ac842c168b0a4d3d61919687216dfc547976d853",
@@ -3186,7 +3186,7 @@ jobs:
             # under $TMPDIR, where build-script binaries cannot be executed.
             export CARGO_TARGET_DIR=/tmp/work/cargo-target
             printf '%s  rustup-init\\n' "$PHASE3A2_RUSTUP_INIT_SHA256" > /tmp/rustup-init.sha256
-            curl --proto '=https' --tlsv1.2 --silent --show-error --location https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init > /tmp/work/rustup-init
+            curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init > /tmp/work/rustup-init
             printf '%s\\n' "prefetch-inner-shell: digest file staged, cwd=$(pwd)"
             # The checksum file lists the bare name `rustup-init`, so the check
             # must resolve it against the exec-capable staging directory; the
@@ -3571,6 +3571,20 @@ jobs:
             )
 
         self.assert_rejected(mutate, "rustup-init digest must match the reviewed checker pin")
+
+    def test_rustup_init_requires_reviewed_archive_url(self) -> None:
+        for directory in ("dist", "archive/1.29.2"):
+            with self.subTest(directory=directory):
+                def mutate(root: Path) -> None:
+                    workflow = root / ".github/workflows/phase3a2-wheel.yml"
+                    text = workflow.read_text(encoding="utf-8")
+                    self.assertIn("/rustup/archive/1.29.3/", text)
+                    workflow.write_text(
+                        text.replace("/rustup/archive/1.29.3/", f"/rustup/{directory}/"),
+                        encoding="utf-8",
+                    )
+
+                self.assert_rejected(mutate, "missing reviewed rustup-init archive download")
 
     def test_static_contract_does_not_require_runtime_manifest(self) -> None:
         with self.fixture() as temporary:
