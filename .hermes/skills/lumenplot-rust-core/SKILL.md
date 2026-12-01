@@ -17,10 +17,11 @@ the change touches an architecture-owned boundary.
 
 ## Procedure
 
-1. Read [`../../../.hermes.md`](../../../.hermes.md) and the two linked reference
-   checklists in this skill.
-2. Read the canonical requirements, traceability, accepted ADR, and applicable
-   open decision under [`docs/architecture/`](../../../docs/architecture/).
+1. Follow the [project source order](../../../.hermes.md#source-precedence-and-decision-gates)
+   for the affected layer.
+2. Use the [data and LOD](references/data-lod.md) and
+   [rendering, layout, and export](references/rendering-layout-export.md) checklists
+   for their respective boundaries.
 3. Search before editing. Keep concrete Python, Matplotlib, GPU-backend, and
    window-system types out of lower engine layers; use the accepted abstraction
    rather than adding a local shortcut.

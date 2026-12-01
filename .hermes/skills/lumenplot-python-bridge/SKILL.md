@@ -17,9 +17,8 @@ authority questions.
 
 ## Procedure
 
-1. Read [`../../../.hermes.md`](../../../.hermes.md), the linked bridge
-   reference, and the canonical requirements, traceability map, accepted ADR,
-   and applicable architecture gate.
+1. Follow the [project source order](../../../.hermes.md#source-precedence-and-decision-gates)
+   for the affected boundary, then use the [bridge checklist](references/python-matplotlib.md).
 2. Identify the mode and state authority. Keep the independent engine below the
    adapter; do not make the engine depend on Python or Matplotlib concrete types.
 3. Implement only the declared public adapter contract. Preserve explicit

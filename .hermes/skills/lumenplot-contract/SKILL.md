@@ -17,17 +17,16 @@ domain skill for implementation work.
 
 ## Procedure
 
-1. Read [`../../../.hermes.md`](../../../.hermes.md).
-2. Read the applicable [v1 requirements](../../../docs/requirements/lumenplot-v1.0.md),
-   [accepted ADR](../../../docs/adr/0002-gpu-native-engine-and-matplotlib-adapter.md),
-   [traceability map](../../../docs/requirements/traceability-v1.0.md), and the
-   relevant files under [architecture decisions](../../../docs/architecture/).
+1. Follow the [project source order](../../../.hermes.md#source-precedence-and-decision-gates).
+2. Use the [ADR and API index](../../../docs/adr/README.md) to identify the
+   applicable accepted records, including amendments. Read the records themselves;
+   distinguish an accepted decision from pending implementation evidence.
 3. Classify the request as an implementation of an accepted contract or as a
    decision request. Treat an unresolved exact signature, field set, error,
    lifecycle, fallback, or support matrix item as a decision request.
 4. For a decision request, stop before editing and state the smallest question
-   that `architecture-authority` must settle. Do not infer a public contract from
-   code, a proposal note, or a convenient local type.
+   for `architecture-authority` to take to the maintainer. Resume only on a
+   recorded, accepted decision; code and proposal notes cannot supply it.
 5. For accepted implementation work, link the governing source in the handoff,
    keep the change inside its boundary, and load the domain skill as needed.
 6. Ask `reviewer` to check routine evidence. Route architecture-sensitive

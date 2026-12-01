@@ -1,10 +1,8 @@
 # Rendering, layout, and export checklist
 
 This is a triggered procedure, not a RenderPacket schema. Read the
-[requirements](../../../../docs/requirements/lumenplot-v1.0.md),
-[traceability map](../../../../docs/requirements/traceability-v1.0.md),
-[accepted ADR](../../../../docs/adr/0002-gpu-native-engine-and-matplotlib-adapter.md),
-and the relevant [architecture decisions](../../../../docs/architecture/) first.
+[source precedence and decision gates](../../../../.hermes.md#source-precedence-and-decision-gates)
+and follow the accepted records for the affected area before applying this checklist.
 
 ## Before implementation
 
