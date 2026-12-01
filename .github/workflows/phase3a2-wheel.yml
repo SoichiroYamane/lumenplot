@@ -19,12 +19,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Hash-pinned rustup-init bootstrap binary for x86_64-unknown-linux-gnu.
-  # Digest probed from
-  # https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init
-  # and cross-checked against the published rustup-init.sha256 sidecar;
-  # re-probe both before any bump.
-  PHASE3A2_RUSTUP_INIT_SHA256: "dda7234360b7f578ca8b0ddcb80145646fa61a67c1720a5abc7051b35c9fcb71"
+  # rustup-init 1.29.3 for x86_64-unknown-linux-gnu. On update, check the
+  # versioned archive payload and its published .sha256 before changing this pin.
+  PHASE3A2_RUSTUP_INIT_SHA256: "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
 
 jobs:
   phase3a2-wheel:
@@ -64,8 +61,8 @@ jobs:
           # Hash-pinned rustup bootstrap: the pinned manylinux image does not
           # ship rustup, so provision it from the recorded rustup-init digest.
           printf '%s  rustup-init\n' "$PHASE3A2_RUSTUP_INIT_SHA256" > /tmp/rustup-init.sha256
-          curl --proto '=https' --tlsv1.2 --silent --show-error --location \
-            https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init \
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location \
+            https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init \
             > /tmp/work/rustup-init
           # Resolve the digest-listed name against the staging directory, not CWD=/src.
           ( cd /tmp/work && sha256sum --check /tmp/rustup-init.sha256 )
